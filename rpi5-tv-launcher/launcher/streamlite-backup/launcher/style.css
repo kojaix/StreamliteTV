@@ -1,0 +1,110 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 35px 55px;
+    background: #10131c;
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.logo span {
+    color: #42c8ff;
+}
+
+.clock {
+    color: #8993a8;
+    font-size: 13px;
+    letter-spacing: 2px;
+}
+
+.welcome {
+    margin-top: 65px;
+}
+
+.welcome h1 {
+    font-size: 34px;
+    margin-bottom: 8px;
+}
+
+.welcome p {
+    color: #929bad;
+    font-size: 18px;
+}
+
+.categories {
+    display: flex;
+    gap: 14px;
+    margin: 35px 0;
+}
+
+.category {
+    background: #202636;
+    color: #aeb8ca;
+    border: 0;
+    border-radius: 20px;
+    padding: 12px 24px;
+    font-size: 15px;
+}
+
+.category.active {
+    background: #42c8ff;
+    color: #10131c;
+}
+
+.cards {
+    display: flex;
+    gap: 22px;
+}
+
+.card {
+    width: 210px;
+    height: 230px;
+    padding: 22px;
+    border-radius: 17px;
+    background: #202636;
+    border: 2px solid transparent;
+    transition: none;
+}
+
+.card.selected {
+    border-color: #42c8ff;
+    background: #29364b;
+}
+
+.icon {
+    font-size: 48px;
+    margin-bottom: 25px;
+    color: #42c8ff;
+}
+
+.card h2 {
+    font-size: 19px;
+}
+
+.card p {
+    color: #929bad;
+    font-size: 13px;
+}
+
+footer {
+    position: absolute;
+    bottom: 25px;
+    color: #626d80;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
