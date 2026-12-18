@@ -1,0 +1,40 @@
+{
+  "apps": [
+    {
+      "name": "YouTube",
+      "type": "web",
+      "command": "https://youtube.com/tv",
+      "category": "Favoritos"
+    },
+    {
+      "name": "Netflix",
+      "type": "web",
+      "command": "https://www.netflix.com",
+      "category": "Favoritos"
+    },
+    {
+      "name": "Disney+",
+      "type": "web",
+      "command": "https://www.disneyplus.com",
+      "category": "Streaming"
+    },
+    {
+      "name": "Prime Video",
+      "type": "web",
+      "command": "https://www.primevideo.com",
+      "category": "Streaming"
+    },
+    {
+      "name": "Twitch",
+      "type": "web",
+      "command": "https://www.twitch.tv",
+      "category": "Streaming"
+    },
+    {
+      "name": "Terminal",
+      "type": "command",
+      "command": "x-terminal-emulator",
+      "category": "Sistema"
+    }
+  ]
+}
