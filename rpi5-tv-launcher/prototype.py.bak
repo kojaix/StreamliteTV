@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""StreamLite: casca PyQt6/QWebEngine + interface HTML/CSS/JS.
+
+Substitui o antigo protótipo que apenas injetava comandos no JS. Agora há
+uma ponte QWebChannel completa: o JS renderiza a UI e pede ao Python para
+carregar e lançar aplicativos reais (apps.json, Flatpak, Waydroid, web...).
+"""
+
+import sys
+from pathlib import Path
+
+from PyQt6.QtCore import QUrl, Qt, pyqtSlot
+from PyQt6.QtWebChannel import QWebChannel
+from PyQt6.QtWebEngineWidgets import QWebEngineView
+from PyQt6.QtWidgets import QApplication, QMainWindow
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+STREAMLITE_DIR = BASE_DIR / "launcher" / "streamlite"
+HTML_FILE = STREAMLITE_DIR / "launcher" / "index.html"
+
+sys.path.insert(0, str(STREAMLITE_DIR / "backend"))
+from bridge import LauncherBridge  # noqa: E402
+from joystick import JoystickThread  # noqa: E402
+
+
+class StreamLiteWindow(QMainWindow):
+    def __init__(self):
+        super().__init__()
+
+        self.setWindowTitle("StreamLite")
+        self.resize(1280, 720)
+        self._pre_fullscreen_geometry = None
+        self._pre_fullscreen_was_maximized = False
+        self.setMinimumSize(960, 580)
+
+        self.bridge = LauncherBridge()
+        self.bridge.statusChanged.connect(self.set_status)
+        self.bridge.commandFromWeb.connect(self.send_command)
+
+        self.browser = QWebEngineView()
+        self.setCentralWidget(self.browser)
+        self.browser.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+
+        channel = QWebChannel(self.browser.page())
+        self.browser.page().setWebChannel(channel)
+        channel.registerObject("bridge", self.bridge)
+
+        self.browser.loadFinished.connect(self.page_loaded)
+        self.browser.setUrl(QUrl.fromLocalFile(str(HTML_FILE)))
+
+        self.joystick = JoystickThread()
+        self.joystick.command.connect(self.send_command)
+
+    @pyqtSlot(bool)
+    def page_loaded(self, success):
+        if not success:
+            print("Erro ao carregar:", HTML_FILE)
+            return
+
+        print("Interface StreamLite carregada.")
+        self.browser.setFocus()
+        if not self.joystick.isRunning():
+            self.joystick.start()
+
+    @pyqtSlot(str)
+    def set_status(self, message):
+        self.setWindowTitle(f"StreamLite — {message}")
+
+    @pyqtSlot(str)
+    def send_command(self, command):
+        import json
+
+        # L2: entrar em tela cheia
+        if command == "enter_fullscreen":
+            if not self.isFullScreen():
+                self.showFullScreen()
+            return
+
+        # R2: sair da tela cheia
+        if command == "exit_fullscreen":
+            if self.isFullScreen():
+                self.showNormal()
+            return
+
+        # "back" com app aberto: fecha o app e traz o launcher de volta.
+        if command == "back" and self.bridge.app_is_open:
+            self.bridge.closeLastApp()
+            self.showNormal()
+            self.raise_()
+            self.activateWindow()
+            self.browser.setFocus()
+            return
+
+        # Demais comandos de navegação/configuração vão para o JS.
+        script = (
+            "if (typeof window.streamLiteCommand === 'function') "
+            "window.streamLiteCommand(%s);" % json.dumps(command)
+        )
+        self.browser.page().runJavaScript(script)
+
+        if command == "fullscreen":
+            self.toggle_fullscreen()
+        elif command == "reload":
+            self.bridge.reload()
+    @pyqtSlot()
+    def toggle_fullscreen(self):
+        if self.isFullScreen():
+            self.showNormal()
+        else:
+            self.showFullScreen()
+
+    def closeEvent(self, event):
+        if self.joystick.isRunning():
+            self.joystick.stop()
+        super().closeEvent(event)
+
+
+def main():
+    app = QApplication(sys.argv)
+    window = StreamLiteWindow()
+    window.show()
+    return sys.exit(app.exec())
+
+
+if __name__ == "__main__":
+    main()
