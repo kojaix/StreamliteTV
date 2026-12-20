@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamLite</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="logo">Stream<span>Lite</span> <span id="reorder-badge">REORDENAR</span></div>
+        <div class="clock">CENTRAL DE ENTRETENIMENTO</div>
+    </header>
+
+    <main>
+        <section class="welcome">
+            <h1 id="section-title">Favoritos</h1>
+            <p>Seu conteúdo, do seu jeito.  Select / □ / △ = reordenar cards</p>
+        </section>
+
+        <section class="categories" id="categories"></section>
+
+        <section class="cards" id="cards"></section>
+    </main>
+
+    <div id="settings-overlay" hidden>
+        <div class="settings-panel">
+            <h2>⚙ Configurações</h2>
+            <p class="settings-hint">↑ ↓ navega • Confirmar ativa • Voltar fecha</p>
+            <div id="settings-list"></div>
+            <div id="settings-input-row" hidden>
+                <input id="settings-input" type="text" placeholder="Nome da nova categoria…" autocomplete="off">
+                <span class="settings-hint">Enter confirma • Esc cancela</span>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <span id="status">Carregando…</span>
+        <span class="hints">Analógico navegar · X abrir · O voltar · □/△/Select reordenar · L1/R1 categorias · L2/R2 fullscreen</span>
+    </footer>
+
+    <script src="js/qwebchannel.js"></script>
+    <script src="launcher.js"></script>
+</body>
+</html>
